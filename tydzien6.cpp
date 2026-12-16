@@ -25,6 +25,20 @@ int main() {
     sf::Clock deltaClock;
     float toastTimer = 0.f;
 
+    sf::Texture bgTex;
+    std::optional<sf::Sprite> bgSprite;
+    if (bgTex.loadFromFile("tlo.jpg")) {
+        bgSprite.emplace(bgTex);
+        sf::Vector2u texSize = bgTex.getSize();
+        bgSprite->setScale({
+            static_cast<float>(WIDTH) / static_cast<float>(texSize.x),
+            static_cast<float>(HEIGHT) / static_cast<float>(texSize.y)
+        });
+        bgSprite->setColor(sf::Color(160, 160, 160));
+    } else {
+        std::cerr << "Ostrzezenie: nie udalo sie wczytac pliku tlo.jpg\n";
+    }
+
     sf::RectangleShape overlay({static_cast<float>(WIDTH), static_cast<float>(HEIGHT)});
     overlay.setFillColor(sf::Color(0, 0, 0, 175));
 
@@ -142,6 +156,10 @@ int main() {
         }
 
         window.clear(sf::Color(20, 20, 30));
+
+        if (bgSprite) {
+            window.draw(*bgSprite);
+        }
 
         if (currentState == AppState::Menu) {
             menu.draw(window);
